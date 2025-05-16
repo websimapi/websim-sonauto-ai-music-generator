@@ -5,8 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sonauto AI - Music Generation Platform</title>
     <link rel="stylesheet" href="styles.css">
-    <!-- Add polyfill for older browsers -->
+    
+    <!-- Add Babel and polyfills for older browsers -->
     <script src="https://unpkg.com/@webcomponents/webcomponentsjs@2.6.0/webcomponents-loader.js"></script>
+    <script src="https://unpkg.com/regenerator-runtime@0.13.7/runtime.js"></script>
+    
+    <!-- Fix import map to use only CDN URLs -->
     <script type="importmap">
         {
             "imports": {
@@ -20,19 +24,115 @@
             }
         }
     </script>
-    <!-- Add setTimeout to ensure importmap is processed before loading app component -->
+    
+    <!-- Add global definitions for components that need them -->
+    <script>
+        // Create a mock version of AI services for demo mode
+        window.websim = {
+            chat: {
+                completions: {
+                    create: async function(params) {
+                        console.log("AI chat request:", params);
+                        // Simulate a delay
+                        await new Promise(resolve => setTimeout(resolve, 1500));
+                        
+                        // Extract the user's latest message
+                        const userMessages = params.messages.filter(m => m.role === 'user');
+                        const lastUserMessage = userMessages.length > 0 ? userMessages[userMessages.length - 1].content : '';
+                        
+                        // Generate a simple response based on keywords
+                        let response = "I've analyzed your request and here are some parameters I recommend for your music:";
+                        let paramsResponse = {};
+                        
+                        if (lastUserMessage.toLowerCase().includes('happy')) {
+                            response += " For a happy sound, I recommend a major key and upbeat tempo.";
+                            paramsResponse.mood = "happy";
+                            paramsResponse.key = "C";
+                            paramsResponse.scale = "major";
+                            paramsResponse.tempo = 120;
+                        }
+                        
+                        if (lastUserMessage.toLowerCase().includes('sad')) {
+                            response += " To create a sad atmosphere, I suggest a minor key with slower tempo.";
+                            paramsResponse.mood = "sad";
+                            paramsResponse.key = "A";
+                            paramsResponse.scale = "minor";
+                            paramsResponse.tempo = 85;
+                        }
+                        
+                        if (lastUserMessage.toLowerCase().includes('electronic') || lastUserMessage.toLowerCase().includes('edm')) {
+                            response += " For electronic music, synths and drums would be essential instruments.";
+                            paramsResponse.genre = "electronic";
+                            paramsResponse.instruments = ["synth", "drums", "bass"];
+                        }
+                        
+                        if (lastUserMessage.toLowerCase().includes('orchestral') || lastUserMessage.toLowerCase().includes('epic')) {
+                            response += " To create an epic orchestral sound, I recommend using strings, brass, and percussion.";
+                            paramsResponse.genre = "cinematic";
+                            paramsResponse.mood = "epic";
+                            paramsResponse.instruments = ["strings", "brass", "percussion"];
+                        }
+                        
+                        if (lastUserMessage.toLowerCase().includes('lo-fi') || lastUserMessage.toLowerCase().includes('lofi')) {
+                            response += " For that lo-fi vibe, a relaxed piano with soft drums would work well.";
+                            paramsResponse.genre = "lo-fi";
+                            paramsResponse.mood = "calm";
+                            paramsResponse.instruments = ["piano", "drums"];
+                            paramsResponse.tempo = 85;
+                        }
+                        
+                        // Add JSON data for extraction
+                        response += "\n\n```json\n" + JSON.stringify(paramsResponse, null, 2) + "\n```";
+                        
+                        return {
+                            content: response
+                        };
+                    }
+                }
+            },
+            textToSpeech: async function(params) {
+                console.log("TTS request:", params);
+                // Return a mock audio URL
+                return {
+                    url: "data:audio/mp3;base64,AAAAFGZ0eXBNNEEgAAAAAE00QSBtcDQyAAAAAAJtb292AAAAbG12aGQAAAAAzMMqas7DKmoAADkgAADMAAEAAAEAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAA2aWRhdAAAAHZtb29kAAAAAgAAAAAAAAAAAAABNDQyMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgABAAAAAAAgAAAAAAAtaGRscgAAABZtZGlyAAAAAAAAAABhcHBsAAAAAAAAAAAA"
+                };
+            }
+        };
+    </script>
+    
+    <!-- Ensure all scripts load properly -->
     <script>
         window.addEventListener('load', function() {
             // Create and append script after page load to ensure importmap is processed
-            const script = document.createElement('script');
-            script.src = 'components/sonauto-app.js';
-            script.type = 'module';
-            document.head.appendChild(script);
+            setTimeout(() => {
+                const script = document.createElement('script');
+                script.src = 'components/sonauto-app.js';
+                script.type = 'module';
+                document.head.appendChild(script);
+            }, 100); // Small delay to ensure import map is processed
         });
     </script>
 </head>
 <body>
     <sonauto-app></sonauto-app>
+    
+    <!-- Show loading indicator until components are ready -->
+    <script>
+        // Add a simple loading indicator
+        if (!customElements.get('sonauto-app')) {
+            const loadingEl = document.createElement('div');
+            loadingEl.id = 'loading-indicator';
+            loadingEl.style.cssText = 'position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-family: sans-serif;';
+            loadingEl.innerHTML = '<div style="color: #6200ea; font-size: 24px; margin-bottom: 16px;">Loading Sonauto AI...</div>';
+            document.body.appendChild(loadingEl);
+            
+            // Remove loading indicator when component is defined
+            customElements.whenDefined('sonauto-app').then(() => {
+                const loader = document.getElementById('loading-indicator');
+                if (loader) loader.remove();
+            });
+        }
+    </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>
