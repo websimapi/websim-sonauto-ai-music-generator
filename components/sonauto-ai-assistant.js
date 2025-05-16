@@ -270,16 +270,16 @@ class SonautoAiAssistant extends LitElement {
         return html`
             <div class="assistant-header">
                 <div class="assistant-title">
-                    <span>ud83eudd16</span> AI Assistant
+                    <span>🤖</span> AI Assistant
                 </div>
                 <button class="collapse-button" @click="${this._toggleExpanded}">
-                    ${this.expanded ? 'u25bc' : 'u25b2'}
+                    ${this.expanded ? '\u25bc' : '\u25b2'}
                 </button>
             </div>
 
             <div class="assistant-body ${!this.expanded ? 'collapsed' : ''}">
                 <div class="messages-container">
-                    ${this.messages.map(message => this._renderMessage(message)}
+                    ${this.messages.map(message => this._renderMessage(message))}
 
                     ${this.isLoading ? html`
                         <div class="loading-indicator">
@@ -319,14 +319,14 @@ class SonautoAiAssistant extends LitElement {
                         @click="${this._toggleVoice}"
                         title="${this.isSpeaking ? 'Stop speaking' : 'Speak response'}"
                     >
-                        ud83dudd0a
+                        🔊
                     </button>
                     <button 
                         class="send-button" 
                         @click="${this._sendMessage}"
                         ?disabled="${this.isLoading || !this.inputValue.trim()}"
                     >
-                        u27a4
+                        ➤
                     </button>
                 </div>
             </div>

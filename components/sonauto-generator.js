@@ -181,7 +181,7 @@ class SonautoGenerator extends LitElement {
             <div class="section">
                 <div class="section-header" @click="${() => this._toggleSection('general')}">
                     <h3>General Settings</h3>
-                    <span>${this.expanded.general ? 'u25B2' : 'u25BC'}</span>
+                    <span>${this.expanded.general ? '\u25B2' : '\u25BC'}</span>
                 </div>
                 ${this.expanded.general ? html`
                     <div class="section-content">
@@ -242,7 +242,7 @@ class SonautoGenerator extends LitElement {
             <div class="section">
                 <div class="section-header" @click="${() => this._toggleSection('musical')}">
                     <h3>Musical Parameters</h3>
-                    <span>${this.expanded.musical ? 'u25B2' : 'u25BC'}</span>
+                    <span>${this.expanded.musical ? '\u25B2' : '\u25BC'}</span>
                 </div>
                 ${this.expanded.musical ? html`
                     <div class="section-content">
@@ -308,7 +308,7 @@ class SonautoGenerator extends LitElement {
             <div class="section">
                 <div class="section-header" @click="${() => this._toggleSection('instruments')}">
                     <h3>Instruments</h3>
-                    <span>${this.expanded.instruments ? 'u25B2' : 'u25BC'}</span>
+                    <span>${this.expanded.instruments ? '\u25B2' : '\u25BC'}</span>
                 </div>
                 ${this.expanded.instruments ? html`
                     <div class="section-content">
@@ -397,7 +397,7 @@ class SonautoGenerator extends LitElement {
             <div class="section">
                 <div class="section-header" @click="${() => this._toggleSection('advanced')}">
                     <h3>Advanced Settings</h3>
-                    <span>${this.expanded.advanced ? 'u25B2' : 'u25BC'}</span>
+                    <span>${this.expanded.advanced ? '\u25B2' : '\u25BC'}</span>
                 </div>
                 ${this.expanded.advanced ? html`
                     <div class="section-content">
