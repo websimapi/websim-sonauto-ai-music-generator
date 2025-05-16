@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sonauto AI - Music Generation Platform</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
     
     <!-- Add Babel and polyfills for older browsers -->
     <script src="https://unpkg.com/@webcomponents/webcomponentsjs@2.6.0/webcomponents-loader.js"></script>
@@ -99,39 +100,32 @@
             }
         };
     </script>
-    
-    <!-- Ensure all scripts load properly -->
-    <script>
-        window.addEventListener('load', function() {
-            // Create and append script after page load to ensure importmap is processed
-            setTimeout(() => {
-                const script = document.createElement('script');
-                script.src = 'components/sonauto-app.js';
-                script.type = 'module';
-                document.head.appendChild(script);
-            }, 100); // Small delay to ensure import map is processed
-        });
-    </script>
 </head>
 <body>
     <sonauto-app></sonauto-app>
     
     <!-- Show loading indicator until components are ready -->
-    <script>
-        // Add a simple loading indicator
-        if (!customElements.get('sonauto-app')) {
-            const loadingEl = document.createElement('div');
-            loadingEl.id = 'loading-indicator';
-            loadingEl.style.cssText = 'position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-family: sans-serif;';
-            loadingEl.innerHTML = '<div style="color: #6200ea; font-size: 24px; margin-bottom: 16px;">Loading Sonauto AI...</div>';
-            document.body.appendChild(loadingEl);
-            
-            // Remove loading indicator when component is defined
-            customElements.whenDefined('sonauto-app').then(() => {
-                const loader = document.getElementById('loading-indicator');
-                if (loader) loader.remove();
-            });
-        }
+    <div id="loading-indicator" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; font-family: sans-serif;">
+        <div style="color: #6200ea; font-size: 24px; margin-bottom: 16px;">Loading Sonauto AI...</div>
+    </div>
+
+    <!-- Load components directly with type="module" -->
+    <script type="module">
+        // Import components in the correct order
+        import './components/sonauto-header.js';
+        import './components/sonauto-footer.js';
+        import './components/sonauto-tabs.js';
+        import './components/sonauto-api-settings.js';
+        import './components/sonauto-generator.js';
+        import './components/sonauto-output-display.js';
+        import './components/sonauto-ai-assistant.js';
+        import './components/sonauto-app.js';
+        
+        // Remove loading indicator when app component is defined
+        customElements.whenDefined('sonauto-app').then(() => {
+            const loader = document.getElementById('loading-indicator');
+            if (loader) loader.remove();
+        });
     </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
