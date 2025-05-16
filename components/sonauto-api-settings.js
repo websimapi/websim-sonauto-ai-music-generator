@@ -1,329 +1,168 @@
 import { LitElement, html, css } from 'lit';
 
 class SonautoApiSettings extends LitElement {
-  static properties = {
-    apiKey: { type: String },
-    apiEndpoint: { type: String },
-    apiMethod: { type: String },
-    showApiKey: { type: Boolean },
-    isSuccess: { type: Boolean },
-    errorMessage: { type: String }
-  };
+    static properties = {
+        apiKey: { type: String },
+        model: { type: String },
+        showApiKey: { type: Boolean }
+    };
 
-  constructor() {
-    super();
-    this.apiKey = '';
-    this.apiEndpoint = 'https://api.sonauto.ai/v1/generate';
-    this.apiMethod = 'direct';
-    this.showApiKey = false;
-    this.isSuccess = false;
-    this.errorMessage = '';
-  }
-
-  static styles = css`
-    :host {
-      display: block;
-    }
-
-    .settings-card {
-      background-color: var(--surface-color);
-      border-radius: var(--border-radius);
-      padding: 2rem;
-      box-shadow: var(--shadow);
-      max-width: 800px;
-      margin: 0 auto;
-    }
-
-    .form-title {
-      margin-top: 0;
-      color: var(--primary-color);
-      margin-bottom: 1.5rem;
-    }
-
-    .form-group {
-      margin-bottom: 1.5rem;
-    }
-
-    .api-key-field {
-      display: flex;
-      align-items: center;
-    }
-
-    .api-key-field input {
-      flex: 1;
-    }
-
-    .toggle-visibility {
-      background: none;
-      border: none;
-      color: var(--primary-color);
-      cursor: pointer;
-      padding: 0.5rem;
-      margin-left: 0.5rem;
-    }
-
-    .api-method-options {
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-      margin-top: 1rem;
-    }
-
-    .api-method-option {
-      display: flex;
-      align-items: flex-start;
-      padding: 1rem;
-      border: 1px solid #ddd;
-      border-radius: var(--border-radius);
-      transition: var(--transition);
-    }
-
-    .api-method-option:hover {
-      border-color: var(--primary-color);
-    }
-
-    .api-method-option.selected {
-      border-color: var(--primary-color);
-      background-color: rgba(98, 0, 234, 0.05);
-    }
-
-    .method-radio {
-      margin-right: 1rem;
-      margin-top: 0.25rem;
-    }
-
-    .method-content {
-      flex: 1;
-    }
-
-    .method-title {
-      font-weight: 600;
-      margin-top: 0;
-      margin-bottom: 0.5rem;
-    }
-
-    .method-description {
-      margin: 0;
-      color: #555;
-      font-size: 0.9rem;
-    }
-
-    .button-row {
-      display: flex;
-      justify-content: flex-end;
-      margin-top: 1.5rem;
-    }
-
-    .success-message {
-      color: var(--success-color);
-      margin-top: 1rem;
-      padding: 0.5rem;
-      border-radius: var(--border-radius);
-      background-color: rgba(0, 200, 83, 0.1);
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .error-message {
-      color: var(--error-color);
-      margin-top: 1rem;
-      padding: 0.5rem;
-      border-radius: var(--border-radius);
-      background-color: rgba(207, 102, 121, 0.1);
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .note {
-      font-size: 0.9rem;
-      color: #666;
-      margin-top: 0.5rem;
-    }
-
-    @media (max-width: 768px) {
-      .api-method-options {
-        gap: 0.5rem;
-      }
-
-      .api-method-option {
-        padding: 0.75rem;
-      }
-    }
-  };
-
-  render() {
-    return html`
-      <div class="settings-card">
-        <h2 class="form-title">API Settings</h2>
-        
-        <div class="form-group">
-          <label for="api-key">Sonauto API Key</label>
-          <div class="api-key-field">
-            <input 
-              type=${this.showApiKey ? 'text' : 'password'} 
-              id="api-key" 
-              .value=${this.apiKey}
-              @input=${this._handleApiKeyChange}
-              placeholder="Enter your Sonauto API key"
-            >
-            <button 
-              class="toggle-visibility" 
-              @click=${this._toggleApiKeyVisibility}
-              title="${this.showApiKey ? 'Hide API key' : 'Show API key'}"
-            >
-              ${this.showApiKey ? '👁️' : '👁️‍🗨️'}
-            </button>
-          </div>
-          <p class="note">Don't have an API key? Sign up at <a href="https://sonauto.ai" target="_blank">sonauto.ai</a></p>
-        </div>
-        
-        <div class="form-group">
-          <label for="api-endpoint">API Endpoint</label>
-          <input 
-            type="text" 
-            id="api-endpoint" 
-            .value=${this.apiEndpoint}
-            @input=${this._handleEndpointChange}
-          >
-        </div>
-        
-        <div class="form-group">
-          <label>API Integration Method</label>
-          <div class="api-method-options">
-            <div class="api-method-option ${this.apiMethod === 'direct' ? 'selected' : ''}">
-              <input 
-                type="radio" 
-                id="method-direct" 
-                name="api-method" 
-                value="direct"
-                ?checked=${this.apiMethod === 'direct'}
-                @change=${this._handleMethodChange}
-                class="method-radio"
-              >
-              <div class="method-content">
-                <h4 class="method-title">Direct API Call (with CORS Proxies)</h4>
-                <p class="method-description">
-                  Send requests directly from the browser to Sonauto API. If CORS errors occur, the system will automatically try alternative proxy methods.
-                </p>
-              </div>
-            </div>
-            
-            <div class="api-method-option ${this.apiMethod === 'websocket' ? 'selected' : ''}">
-              <input 
-                type="radio" 
-                id="method-websocket" 
-                name="api-method" 
-                value="websocket"
-                ?checked=${this.apiMethod === 'websocket'}
-                @change=${this._handleMethodChange}
-                class="method-radio"
-              >
-              <div class="method-content">
-                <h4 class="method-title">Local Server Bridge (WebSocket)</h4>
-                <p class="method-description">
-                  Use a local Node.js or Python server as a bridge to make API calls. This avoids CORS issues but requires running a local server.
-                </p>
-              </div>
-            </div>
-            
-            <div class="api-method-option ${this.apiMethod === 'curl' ? 'selected' : ''}">
-              <input 
-                type="radio" 
-                id="method-curl" 
-                name="api-method" 
-                value="curl"
-                ?checked=${this.apiMethod === 'curl'}
-                @change=${this._handleMethodChange}
-                class="method-radio"
-              >
-              <div class="method-content">
-                <h4 class="method-title">Generate cURL Command</h4>
-                <p class="method-description">
-                  Generate a cURL command that you can manually run in your terminal to make API requests without browser limitations.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-        
-        <div class="button-row">
-          <button @click=${this._saveSettings}>Save Settings</button>
-        </div>
-        
-        ${this.isSuccess ? html`
-          <div class="success-message">
-            <span>✓</span> Settings saved successfully!
-          </div>
-        ` : ''}
-        
-        ${this.errorMessage ? html`
-          <div class="error-message">
-            <span>✕</span> ${this.errorMessage}
-          </div>
-        ` : ''}
-      </div>
-    `;
-  }
-
-  _handleApiKeyChange(e) {
-    this.apiKey = e.target.value;
-    this.isSuccess = false;
-  }
-
-  _handleEndpointChange(e) {
-    this.apiEndpoint = e.target.value;
-    this.isSuccess = false;
-  }
-
-  _handleMethodChange(e) {
-    this.apiMethod = e.target.value;
-    this.isSuccess = false;
-  }
-
-  _toggleApiKeyVisibility() {
-    this.showApiKey = !this.showApiKey;
-  }
-
-  _validateSettings() {
-    if (!this.apiKey) {
-      this.errorMessage = 'API key is required';
-      return false;
-    }
-    
-    if (!this.apiEndpoint) {
-      this.errorMessage = 'API endpoint is required';
-      return false;
-    }
-    
-    if (!this.apiEndpoint.startsWith('http')) {
-      this.errorMessage = 'API endpoint must be a valid URL';
-      return false;
-    }
-    
-    this.errorMessage = '';
-    return true;
-  }
-
-  _saveSettings() {
-    if (this._validateSettings()) {
-      this.dispatchEvent(new CustomEvent('settings-updated', {
-        detail: {
-          apiKey: this.apiKey,
-          apiEndpoint: this.apiEndpoint,
-          apiMethod: this.apiMethod
+    static styles = css`
+        :host {
+            display: block;
+            background-color: var(--surface-color, #ffffff);
+            border-radius: var(--border-radius, 8px);
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
         }
-      }));
-      
-      this.isSuccess = true;
-      
-      // Hide success message after 3 seconds
-      setTimeout(() => {
-        this.isSuccess = false;
-      }, 3000);
+
+        h2 {
+            margin-top: 0;
+            margin-bottom: 16px;
+            font-size: 20px;
+            color: var(--text-primary, rgba(0, 0, 0, 0.87));
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-secondary, rgba(0, 0, 0, 0.6));
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            font-size: 16px;
+            background-color: #f9f9f9;
+        }
+
+        .api-key-container {
+            position: relative;
+            display: flex;
+        }
+
+        .toggle-visibility {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-secondary, rgba(0, 0, 0, 0.6));
+        }
+
+        button {
+            background-color: var(--primary-color, #6200ea);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 10px 16px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #5000d3;
+        }
+
+        .info {
+            margin-top: 16px;
+            padding: 12px;
+            background-color: #e3f2fd;
+            border-radius: 4px;
+            color: #0277bd;
+            font-size: 14px;
+        }
+    `;
+
+    constructor() {
+        super();
+        this.apiKey = localStorage.getItem('sonauto-api-key') || '';
+        this.model = localStorage.getItem('sonauto-model') || 'gpt-4';
+        this.showApiKey = false;
     }
-  }
+
+    render() {
+        return html`
+            <h2>API Settings</h2>
+            
+            <div class="form-group">
+                <label for="api-key">OpenAI API Key</label>
+                <div class="api-key-container">
+                    <input 
+                        type="${this.showApiKey ? 'text' : 'password'}"
+                        id="api-key"
+                        .value="${this.apiKey}"
+                        @input="${this._handleApiKeyInput}"
+                        placeholder="Enter your OpenAI API key"
+                    >
+                    <button 
+                        class="toggle-visibility"
+                        @click="${this._toggleApiKeyVisibility}"
+                    >
+                        ${this.showApiKey ? '🙈' : '👁️'}
+                    </button>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="model">AI Model</label>
+                <select 
+                    id="model"
+                    .value="${this.model}"
+                    @change="${this._handleModelChange}"
+                >
+                    <option value="gpt-4">GPT-4</option>
+                    <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+                    <option value="claude-3-opus">Claude 3 Opus</option>
+                    <option value="claude-3-sonnet">Claude 3 Sonnet</option>
+                </select>
+            </div>
+            
+            <button @click="${this._saveSettings}">Save Settings</button>
+            
+            <div class="info">
+                Your API key is stored locally in your browser and never sent to our servers.
+                It is only used to make direct API calls to the selected AI provider.
+            </div>
+        `;
+    }
+
+    _handleApiKeyInput(e) {
+        this.apiKey = e.target.value;
+    }
+
+    _handleModelChange(e) {
+        this.model = e.target.value;
+    }
+
+    _toggleApiKeyVisibility() {
+        this.showApiKey = !this.showApiKey;
+    }
+
+    _saveSettings() {
+        localStorage.setItem('sonauto-api-key', this.apiKey);
+        localStorage.setItem('sonauto-model', this.model);
+        
+        // Notify the app that settings have been updated
+        this.dispatchEvent(new CustomEvent('settings-updated', {
+            detail: { apiKey: this.apiKey, model: this.model },
+            bubbles: true,
+            composed: true
+        }));
+        
+        // Show a toast or notification (could be implemented in a parent component)
+        console.log('Settings saved successfully!');
+    }
 }
 
 customElements.define('sonauto-api-settings', SonautoApiSettings);
