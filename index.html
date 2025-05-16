@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sonauto AI - Music Generation Platform</title>
     <link rel="stylesheet" href="styles.css">
+    <!-- Add polyfill for older browsers -->
+    <script src="https://unpkg.com/@webcomponents/webcomponentsjs@2.6.0/webcomponents-loader.js"></script>
     <script type="importmap">
         {
             "imports": {
@@ -13,11 +15,21 @@
                 "@lit/reactive-element": "https://cdn.jsdelivr.net/npm/@lit/reactive-element@1.6.3/reactive-element.js",
                 "lit-element/lit-element.js": "https://cdn.jsdelivr.net/npm/lit-element@3.3.3/lit-element.js",
                 "lit-html": "https://cdn.jsdelivr.net/npm/lit-html@2.8.0/lit-html.js",
-                "lit-html/": "https://cdn.jsdelivr.net/npm/lit-html@2.8.0/"
+                "lit-html/": "https://cdn.jsdelivr.net/npm/lit-html@2.8.0/",
+                "lit-element": "https://cdn.jsdelivr.net/npm/lit-element@3.3.3/index.js"
             }
         }
     </script>
-    <script src="components/sonauto-app.js" type="module"></script>
+    <!-- Add setTimeout to ensure importmap is processed before loading app component -->
+    <script>
+        window.addEventListener('load', function() {
+            // Create and append script after page load to ensure importmap is processed
+            const script = document.createElement('script');
+            script.src = 'components/sonauto-app.js';
+            script.type = 'module';
+            document.head.appendChild(script);
+        });
+    </script>
 </head>
 <body>
     <sonauto-app></sonauto-app>
